@@ -1,0 +1,24 @@
+node_modules/
+dist/
+release/
+.aurora/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+playwright-report/
+test-results/
+coverage/
+
+# Local credentials and signing files
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.mobileprovision
+credentials.json
+service-account*.json

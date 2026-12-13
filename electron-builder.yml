@@ -1,0 +1,49 @@
+appId: app.auroralauncher.desktop
+productName: AuroraLauncher
+asar: true
+npmRebuild: false
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+  buildResources: assets
+files:
+  - dist/**/*
+  - electron/**/*
+  - server/**/*
+  - assets/icon.png
+  - assets/icon.icns
+  - assets/icon.svg
+  - package.json
+mac:
+  category: public.app-category.games
+  icon: assets/icon.icns
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - target: dir
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+    - target: dmg
+      arch: [arm64]
+  artifactName: "${productName}-${version}-mac-${arch}.${ext}"
+  extendInfo:
+    CFBundleDisplayName: AuroraLauncher
+    CFBundleName: AuroraLauncher
+    NSHumanReadableCopyright: AuroraLauncher
+    NSLocalNetworkUsageDescription: AuroraLauncher connects to Minecraft servers on your local network.
+dmg:
+  title: AuroraLauncher
+  icon: assets/icon.icns
+  backgroundColor: "#14231c"
+  window:
+    width: 540
+    height: 360
+  contents:
+    - x: 150
+      y: 170
+      type: file
+    - x: 390
+      y: 170
+      type: link
+      path: /Applications
