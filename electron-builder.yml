@@ -2,7 +2,6 @@ appId: app.auroralauncher.desktop
 productName: AuroraLauncher
 asar: true
 npmRebuild: false
-electronDist: node_modules/electron/dist
 directories:
   output: release
   buildResources: assets
@@ -47,3 +46,21 @@ dmg:
       y: 170
       type: link
       path: /Applications
+
+win:
+  icon: assets/icon.ico
+  signExecutable: false
+  target:
+    - target: zip
+      arch: [x64]
+  artifactName: "${productName}-${version}-windows-${arch}.${ext}"
+linux:
+  icon: assets/icon.png
+  category: Game
+  executableName: auroralauncher
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: tar.gz
+      arch: [x64]
+  artifactName: "${productName}-${version}-linux-${arch}.${ext}"

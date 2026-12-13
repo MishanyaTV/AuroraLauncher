@@ -38,3 +38,14 @@ await sharp(svg)
   .png()
   .toFile(path.join(root, "public/favicon.png"));
 console.log("AuroraLauncher icons: SVG, PNG, ICNS, favicon");
+
+// PNG-backed ICO supported by modern Windows.
+const winPng = await sharp(svg).resize(256, 256).png().toBuffer();
+const ico = Buffer.alloc(22);
+ico.writeUInt16LE(1, 2);
+ico.writeUInt16LE(1, 4);
+ico.writeUInt16LE(1, 10);
+ico.writeUInt16LE(32, 12);
+ico.writeUInt32LE(winPng.length, 14);
+ico.writeUInt32LE(22, 18);
+await fs.writeFile(path.join(root, "assets/icon.ico"), Buffer.concat([ico, winPng]));

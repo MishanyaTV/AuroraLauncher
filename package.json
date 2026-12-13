@@ -14,7 +14,9 @@
     "check": "node --check server/index.js && node --check server/engine.js",
     "icons": "node scripts/build-icons.mjs",
     "package:mac": "npm run icons && npm run build && electron-builder --mac --publish never",
-    "package:dir": "npm run icons && npm run build && electron-builder --mac dir --publish never"
+    "package:dir": "npm run icons && npm run build && electron-builder --mac dir --publish never",
+    "package:win": "npm run icons && npm run build && electron-builder --win --publish never",
+    "package:linux": "npm run icons && npm run build && electron-builder --linux --publish never"
   },
   "dependencies": {
     "@xmcl/core": "2.15.1",
