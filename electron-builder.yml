@@ -51,9 +51,20 @@ win:
   icon: assets/icon.ico
   signExecutable: false
   target:
-    - target: zip
+    - target: nsis
       arch: [x64]
-  artifactName: "${productName}-${version}-windows-${arch}.${ext}"
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
+  artifactName: "${productName}-${version}-windows-setup-${arch}.${ext}"
+portable:
+  artifactName: "${productName}-${version}-windows-portable-${arch}.${ext}"
 linux:
   icon: assets/icon.png
   category: Game
@@ -64,3 +75,9 @@ linux:
     - target: tar.gz
       arch: [x64]
   artifactName: "${productName}-${version}-linux-${arch}.${ext}"
+
+publish:
+  provider: github
+  owner: MishanyaTV
+  repo: AuroraLauncher
+  releaseType: release

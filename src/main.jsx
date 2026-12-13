@@ -1,3 +1,5 @@
+import UpdatePanel, { UpdateBanner } from "./UpdatePanel.jsx";
+import CreateInstanceForm from "./CreateInstanceForm.jsx";
 import React, { useEffect, useState } from "react";
 import AccountPanel from "./AccountPanel.jsx";
 import ModsPage from "./ModsPage.jsx";
@@ -528,7 +530,7 @@ function App() {
           </button>
           <div className="app-version">
             <span>
-              Aurora <b>0.1.4</b>
+              Aurora <b>0.1.5</b>
             </span>
             <span>JAVA EDITION</span>
           </div>
@@ -579,6 +581,7 @@ function App() {
               ease: [0.22, 1, 0.36, 1],
             }}
           >
+            <UpdateBanner onOpen={() => setPage("settings")} />
             {error && (
               <div className="error-banner">
                 <AlertCircle size={16} />
@@ -1413,51 +1416,16 @@ function App() {
                     Создай чистую сборку Minecraft. У каждой сборки будут
                     собственные моды, настройки и миры.
                   </p>
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      const f = new FormData(e.currentTarget);
-                      const r = await act(
-                        () => api("/instances", Object.fromEntries(f)),
+                  <CreateInstanceForm
+                    busy={busy}
+                    onCreate={async (data) => {
+                      const result = await act(
+                        () => api("/instances", data),
                         "Сборка создана",
                       );
-                      if (r) setModal(null);
+                      if (result) setModal(null);
                     }}
-                  >
-                    <label>
-                      Название сборки
-                      <input
-                        required
-                        name="name"
-                        placeholder="Например, Мой уютный мир"
-                        maxLength={80}
-                      />
-                    </label>
-                    <label>
-                      Версия Minecraft
-                      <input
-                        required
-                        name="minecraft"
-                        defaultValue="1.21.1"
-                        placeholder="1.21.1"
-                      />
-                    </label>
-                    <div className="info-box">
-                      <Leaf size={17} />
-                      <span>
-                        Начнем с Vanilla. Готовую сборку с модами можно
-                        установить из каталога.
-                      </span>
-                    </div>
-                    <button className="button primary full" disabled={busy}>
-                      {busy ? (
-                        <Loader2 size={17} className="spin" />
-                      ) : (
-                        <Plus size={17} />
-                      )}
-                      Создать сборку
-                    </button>
-                  </form>
+                  />
                 </>
               )}
               {modal.type === "install" && (
@@ -1876,6 +1844,7 @@ function SettingsPage({ settings, onSave, onSync, busy, notify }) {
         <p>Один раз настроить. Каждый раз наслаждаться.</p>
       </div>
       <div className="settings-layout">
+        <UpdatePanel />
         <div className="settings-card">
           <div className="settings-title">
             <div className="settings-icon">
@@ -2136,7 +2105,7 @@ function SettingsPage({ settings, onSave, onSync, busy, notify }) {
         <div className="about-aurora">
           <Aurora small />
           <span>
-            AuroraLauncher <b>0.1.4</b> · Сделано для твоих приключений
+            AuroraLauncher <b>0.1.5</b> · Сделано для твоих приключений
           </span>
           <span>Не является официальным продуктом Mojang или Microsoft.</span>
         </div>

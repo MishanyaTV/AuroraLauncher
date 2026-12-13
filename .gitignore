@@ -22,3 +22,5 @@ coverage/
 *.mobileprovision
 credentials.json
 service-account*.json
+
+AuroraLauncherData/

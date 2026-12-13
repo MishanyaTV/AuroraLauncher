@@ -1,6 +1,6 @@
 {
   "name": "aurora-launcher",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "A calm home for your Minecraft worlds",
   "type": "module",
@@ -21,6 +21,7 @@
   "dependencies": {
     "@xmcl/core": "2.15.1",
     "@xmcl/installer": "6.1.2",
+    "electron-updater": "^6.8.11",
     "express": "^5.1.0",
     "fflate": "^0.8.2",
     "json5": "^2.2.3",

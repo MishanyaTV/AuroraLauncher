@@ -334,6 +334,15 @@ app.post(
     })();
   }),
 );
+app.get(
+  "/api/loaders",
+  wrap(async (req, res) => {
+    const { minecraft, loader } = req.query;
+    if (typeof minecraft !== "string" || !/^\d+\.\d+(\.\d+)?$/.test(minecraft))
+      throw new Error("Укажите версию Minecraft.");
+    res.json(await modLoaderVersions({ minecraft }, loader));
+  }),
+);
 app.post(
   "/api/instances",
   wrap(async (req, res) => {
@@ -348,11 +357,26 @@ app.post(
     );
     if (!manifest.versions.some((v) => v.id === minecraft))
       throw new Error("Такой версии Minecraft нет");
+    const loader = req.body.loader || "Vanilla";
+    if (!["Vanilla", "Fabric", "Forge", "NeoForge", "Quilt"].includes(loader))
+      throw new Error("Неизвестный загрузчик модов.");
+    let loaderVersion = null;
+    if (loader !== "Vanilla") {
+      const available = await modLoaderVersions({ minecraft }, loader);
+      loaderVersion =
+        req.body.loaderVersion ||
+        (available.find((v) => v.stable) || available[0])?.version;
+      if (!loaderVersion || !available.some((v) => v.version === loaderVersion))
+        throw new Error(
+          "Версия загрузчика недоступна для этой версии Minecraft.",
+        );
+    }
     const i = {
       id: crypto.randomUUID(),
       name,
       minecraft,
-      loader: "Vanilla",
+      loader,
+      loaderVersion,
       modCount: 0,
       source: "local",
       installedAt: new Date().toISOString(),
@@ -1051,6 +1075,15 @@ export const httpServer = app.listen(PORT, "127.0.0.1", (err) => {
   PORT = httpServer.address().port;
   console.log(`Aurora API: http://127.0.0.1:${PORT}`);
 });
+export function isBusyForUpdate() {
+  return (
+    processes.size > 0 ||
+    launching.size > 0 ||
+    busyServers.size > 0 ||
+    busyMods.size > 0 ||
+    jobs.some((j) => j.status === "downloading")
+  );
+}
 let shuttingDown;
 export function shutdown() {
   if (shuttingDown) return shuttingDown;

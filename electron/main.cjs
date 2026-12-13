@@ -1,8 +1,23 @@
-const { app, BrowserWindow, shell, Menu, dialog } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  shell,
+  Menu,
+  dialog,
+  ipcMain,
+} = require("electron");
 const { findJava } = require("./runtime.cjs");
 const path = require("node:path");
 const { once } = require("node:events");
 app.setName("AuroraLauncher");
+if (process.platform === "win32" && process.env.PORTABLE_EXECUTABLE_DIR) {
+  const portableData = path.join(
+    process.env.PORTABLE_EXECUTABLE_DIR,
+    "AuroraLauncherData",
+  );
+  require("node:fs").mkdirSync(portableData, { recursive: true });
+  app.setPath("userData", portableData);
+}
 let backend,
   mainWindow,
   quitting = false;
@@ -92,6 +107,7 @@ else {
         backgroundColor: "#111310",
         autoHideMenuBar: true,
         webPreferences: {
+          preload: path.join(__dirname, "preload.cjs"),
           nodeIntegration: false,
           contextIsolation: true,
           sandbox: true,
@@ -104,6 +120,18 @@ else {
       });
       mainWindow.webContents.on("will-navigate", (e, url) => {
         if (new URL(url).origin !== origin) e.preventDefault();
+      });
+      await require("./updates.cjs").setupUpdates({
+        app,
+        ipcMain,
+        shell,
+        window: mainWindow,
+        origin,
+        canInstall: () => !backend.isBusyForUpdate(),
+        beforeInstall: async () => {
+          await backend.shutdown();
+          quitting = true;
+        },
       });
       await mainWindow.loadURL(origin);
     })

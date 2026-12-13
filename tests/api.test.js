@@ -18,6 +18,14 @@ test("API persists settings, creates isolated instances, and controls a server p
     if (u.startsWith("http://127.0.0.1:")) return nativeFetch(url, options);
     if (u.includes("meta.fabricmc.net/v2/versions/loader/"))
       return Response.json([{ loader: { version: "0.16.0", stable: true } }]);
+    if (u.includes("meta.quiltmc.org/v3/versions/loader/"))
+      return Response.json([{ loader: { version: "0.29.2", stable: true } }]);
+    if (u.includes("promotions_slim.json"))
+      return Response.json({ promos: { "1.21.1-recommended": "52.0.0" } });
+    if (u.includes("neoforged.net") && u.endsWith("maven-metadata.xml"))
+      return new Response(
+        "<metadata><version>21.1.10</version><version>21.2.1</version></metadata>",
+      );
     if (u.includes("api.modrinth.com/v2/version_files")) {
       if (holdModCheck)
         return new Promise((resolve) => {
@@ -117,6 +125,52 @@ test("API persists settings, creates isolated instances, and controls a server p
     assert.equal(
       (await request("/state")).data.settings.username,
       "NewLocalPlayer",
+    );
+    for (const [loader, version] of [
+      ["Fabric", "0.16.0"],
+      ["Forge", "52.0.0"],
+      ["NeoForge", "21.1.10"],
+      ["Quilt", "0.29.2"],
+    ]) {
+      const available = await request(
+        "/loaders?" + new URLSearchParams({ minecraft: "1.21.1", loader }),
+      );
+      assert.equal(available.status, 200);
+      assert.ok(available.data.some((v) => v.version === version));
+      const created = await request("/instances", {
+        name: loader + " world",
+        minecraft: "1.21.1",
+        loader,
+        loaderVersion: version,
+      });
+      assert.equal(created.status, 200);
+      assert.equal(created.data.loader, loader);
+      assert.equal(created.data.loaderVersion, version);
+      assert.equal(
+        (
+          await request("/instances", {
+            name: "Bad",
+            minecraft: "1.21.1",
+            loader,
+            loaderVersion: "invalid",
+          })
+        ).status,
+        400,
+      );
+      assert.equal(
+        (await request("/instances/" + created.data.id, null, "DELETE")).status,
+        200,
+      );
+    }
+    assert.equal(
+      (
+        await request("/instances", {
+          name: "Bad",
+          minecraft: "1.21.1",
+          loader: "Unknown",
+        })
+      ).status,
+      400,
     );
     const first = (
       await request("/instances", { name: "First world", minecraft: "1.21.1" })
