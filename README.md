@@ -1,5 +1,7 @@
 # AuroraLauncher
 
+[Скачать AuroraLauncher для macOS, Windows и Linux](https://github.com/MishanyaTV/AuroraLauncher/releases/tag/v0.1.3)
+
 Настольный лаунчер Minecraft Java Edition с русским интерфейсом, поддержкой нескольких сборок, каталогами Modrinth и CurseForge и управлением локальными серверами.
 
 Версия: **0.1.3**. Стек: **Electron, React, Vite, Node.js и Express**. Для установки Minecraft и загрузчиков используются библиотеки XMCL.
