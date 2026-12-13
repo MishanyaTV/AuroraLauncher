@@ -24,7 +24,7 @@ export const serverDir = (id) => safePath(path.join(ROOT, "servers"), id);
 export async function json(url, key, options = {}) {
   const r = await fetch(url, {
     headers: {
-      "User-Agent": "AuroraLauncher/0.1.3 (desktop Minecraft launcher)",
+      "User-Agent": "AuroraLauncher/0.1.4 (desktop Minecraft launcher)",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(key ? { "x-api-key": key } : {}),
     },

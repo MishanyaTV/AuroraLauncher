@@ -1,10 +1,18 @@
 # AuroraLauncher
 
-[Скачать AuroraLauncher для macOS, Windows и Linux](https://github.com/MishanyaTV/AuroraLauncher/releases/tag/v0.1.3)
+[Скачать AuroraLauncher для macOS, Windows и Linux](https://github.com/MishanyaTV/AuroraLauncher/releases/tag/v0.1.4)
 
 Настольный лаунчер Minecraft Java Edition с русским интерфейсом, поддержкой нескольких сборок, каталогами Modrinth и CurseForge и управлением локальными серверами.
 
-Версия: **0.1.3**. Стек: **Electron, React, Vite, Node.js и Express**. Для установки Minecraft и загрузчиков используются библиотеки XMCL.
+Версия: **0.1.4**. Стек: **Electron, React, Vite, Node.js и Express**. Для установки Minecraft и загрузчиков используются библиотеки XMCL.
+
+## Новое в 0.1.4
+
+В разделе **«Мои сборки → Моды → Ресурспаки и шейдеры»** доступны поиск Modrinth, выбор совместимой версии, скачивание в сборку и список установленных ZIP-файлов. Ресурспаки устанавливаются в `resourcepacks`, шейдеры — в `shaderpacks`. Обязательные зависимости того же типа скачиваются вместе с проектом. Зависимости другого типа нужно установить через соответствующий раздел.
+
+Для ресурспаков не нужен загрузчик модов. Для шейдеров выберите Iris, OptiFine/Oculus или Canvas; соответствующий обработчик устанавливается отдельно. После скачивания включите контент в настройках Minecraft. Автоматическое включение и обновление ресурспаков/шейдеров пока не реализовано.
+
+Существующие файлы не перезаписываются. Загрузка проверяется по контрольным суммам; при ошибке новые файлы текущей операции удаляются. Моды по-прежнему скачиваются во вкладке **«Добавить моды»**.
 
 ## Возможности
 
@@ -118,6 +126,7 @@ npm run build
 node scripts/smoke-modrinth.mjs
 node scripts/smoke-mods.mjs
 node scripts/smoke-sync.mjs
+node scripts/smoke-content.mjs
 ```
 
 ## Ограничения

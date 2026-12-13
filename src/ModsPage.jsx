@@ -1,3 +1,4 @@
+import ContentPanel from "./ContentPanel.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -334,7 +335,7 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
           </div>
         </div>
       )}
-      {vanilla && (
+      {vanilla && tab !== "content" && (
         <div className="mod-loader-setup">
           <div className="settings-icon">
             <Puzzle size={23} />
@@ -406,6 +407,7 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
             ["catalog", "Добавить моды", null],
             ["updates", "Обновления", updates.length || null],
             ["sync", "Синхронизация", null],
+            ["content", "Ресурспаки и шейдеры", null],
           ].map(([key, title, count]) => (
             <button
               key={key}
@@ -427,7 +429,9 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
           Проверить обновления
         </button>
       </div>
-      {tab === "sync" ? (
+      {tab === "content" ? (
+        <ContentPanel instance={instance} blocked={blocked} onRun={change} />
+      ) : tab === "sync" ? (
         <ModrinthSyncPanel
           instance={instance}
           mods={mods}

@@ -1,3 +1,4 @@
+import { createContentManager } from "./content.js";
 import { createModrinthSync } from "./modrinth-sync.js";
 import { createModManager } from "./mods.js";
 import { modCatalog, createProvider, publicVersion } from "./mod-providers.js";
@@ -50,6 +51,7 @@ const launching = new Set();
 const busyServers = new Set();
 const busyMods = new Set();
 const modManager = createModManager();
+const contentManager = createContentManager();
 const modrinthSync = createModrinthSync();
 const logs = new Map();
 let account = null,
@@ -555,6 +557,44 @@ app.post(
           req.body.token,
           req.body.replaceLocalChanges === true,
         ),
+      ),
+    );
+  }),
+);
+app.get(
+  "/api/instances/:id/content/catalog",
+  wrap(async (req, res) =>
+    res.json(
+      await contentManager.catalog(getInstance(req.params.id), req.query),
+    ),
+  ),
+);
+app.get(
+  "/api/instances/:id/content/versions",
+  wrap(async (req, res) =>
+    res.json(
+      await contentManager.versions(getInstance(req.params.id), req.query),
+    ),
+  ),
+);
+app.get(
+  "/api/instances/:id/content",
+  wrap(async (req, res) =>
+    res.json(
+      await contentManager.list(
+        instanceDir(getInstance(req.params.id).id),
+        req.query,
+      ),
+    ),
+  ),
+);
+app.post(
+  "/api/instances/:id/content/install",
+  wrap(async (req, res) => {
+    const i = getInstance(req.params.id);
+    res.json(
+      await lockMods(i, () =>
+        contentManager.install(instanceDir(i.id), i, req.body),
       ),
     );
   }),

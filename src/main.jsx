@@ -528,7 +528,7 @@ function App() {
           </button>
           <div className="app-version">
             <span>
-              Aurora <b>0.1.3</b>
+              Aurora <b>0.1.4</b>
             </span>
             <span>JAVA EDITION</span>
           </div>
@@ -2136,7 +2136,7 @@ function SettingsPage({ settings, onSave, onSync, busy, notify }) {
         <div className="about-aurora">
           <Aurora small />
           <span>
-            AuroraLauncher <b>0.1.3</b> · Сделано для твоих приключений
+            AuroraLauncher <b>0.1.4</b> · Сделано для твоих приключений
           </span>
           <span>Не является официальным продуктом Mojang или Microsoft.</span>
         </div>
