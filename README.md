@@ -104,8 +104,6 @@ electron-builder.yml  упаковка приложения
 
 Сборки хранятся в `instances/`, серверы — в `servers/`, настройки — в `state.json`. Ключ CurseForge хранится локально в настройках; токены Microsoft остаются в памяти до закрытия приложения.
 
-Личные данные, ключи, зависимости и готовые приложения не входят в этот набор исходников. `.gitignore` исключает их из Git. Не добавляйте свои каталоги данных в репозиторий.
-
 ## Проверки
 
 ```sh
@@ -121,21 +119,6 @@ node scripts/smoke-modrinth.mjs
 node scripts/smoke-mods.mjs
 node scripts/smoke-sync.mjs
 ```
-
-## Публикация на GitHub
-
-Загрузите **содержимое этой папки** в корень нового репозитория. Например, после создания пустого репозитория:
-
-```sh
-git init
-git add .
-git commit -m "Initial AuroraLauncher sources"
-git branch -M main
-git remote add origin https://github.com/MishanyaTV/AuroraLauncher.git
-git push -u origin main
-```
-
-Лицензия на код пока не выбрана; перед распространением или приемом сторонних изменений добавьте подходящий файл `LICENSE`. Зависимости распространяются по собственным лицензиям.
 
 ## Ограничения
 
