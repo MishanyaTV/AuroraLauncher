@@ -1,7 +1,12 @@
 import { createContentManager } from "./content.js";
 import { createModrinthSync } from "./modrinth-sync.js";
 import { createModManager } from "./mods.js";
-import { modCatalog, createProvider, publicVersion } from "./mod-providers.js";
+import {
+  modCatalog,
+  createProvider,
+  publicVersion,
+  compatible,
+} from "./mod-providers.js";
 import { modLoaderVersions } from "./mod-loaders.js";
 import { createLoginFlow } from "./auth.js";
 import { javaExecutable } from "./java.js";
@@ -640,12 +645,16 @@ app.get(
   wrap(async (req, res) => {
     const i = getInstance(req.params.id);
     const source = req.params.source;
-    const provider = createProvider(i, state.settings.curseforgeKey);
+    const provider = createProvider(i, state.settings.curseforgeKey, json, {
+      relaxed: true,
+    });
     await provider.project(source, req.params.project);
     res.json(
-      (await provider.versions(source, req.params.project)).map((v) =>
-        publicVersion(v, source),
-      ),
+      (await provider.versions(source, req.params.project)).map((v) => ({
+        ...publicVersion(v, source),
+        recommended: compatible(v, source, i),
+        minecraft: source === "modrinth" ? v.game_versions : v.gameVersions,
+      })),
     );
   }),
 );
@@ -678,6 +687,7 @@ app.post(
           i,
           [{ source, projectId, versionId }],
           state.settings.curseforgeKey,
+          { unchecked: true },
         ),
       ),
     );

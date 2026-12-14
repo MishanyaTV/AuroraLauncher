@@ -170,8 +170,16 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
     )
       .then((list) => {
         setVersions(list);
-        setVersionId((list.find((v) => v.release) || list[0])?.id || "");
-        if (!list.length) setVersionError("Нет совместимых версий мода.");
+        setVersionId(
+          (
+            list.find((v) => v.recommended && v.release) ||
+            list.find((v) => v.recommended) ||
+            list.find((v) => v.release) ||
+            list[0]
+          )?.id || "",
+        );
+        if (!list.length)
+          setVersionError("У проекта нет доступных JAR-версий.");
       })
       .catch((e) => {
         if (e.name !== "AbortError") setVersionError(e.message);
@@ -472,7 +480,7 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
           </div>
           <div className="mod-compatibility">
             <ShieldCheck size={14} />
-            Только версии для Minecraft {instance.minecraft} · {instance.loader}
+            Каталог для Minecraft {instance.minecraft} · {instance.loader}
           </div>
           {selected && (
             <div className="mod-version-picker">
@@ -512,6 +520,7 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
                       versions.map((v) => (
                         <option value={v.id} key={v.id}>
                           {v.name}
+                          {v.recommended ? " · для этой сборки" : ""}
                           {v.release ? "" : " · тестовая"}
                         </option>
                       ))
@@ -522,7 +531,7 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
                   className="button primary"
                   disabled={blocked || !versionId || installed(selected)}
                   onClick={async () => {
-                    const result = await change(
+                    await change(
                       "Скачиваем мод и обязательные зависимости…",
                       () =>
                         api(base + "/install", {
@@ -535,9 +544,6 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
                           ? `Добавлено модов: ${r.installed.length}`
                           : "Этот мод уже установлен.",
                     );
-                    if (result) {
-                      chooseTab("installed");
-                    }
                   }}
                 >
                   <Download size={16} />
@@ -548,8 +554,8 @@ export default function ModsPage({ instance, onBack, onChanged, notify }) {
               </div>
               {versionError && <p className="loader-error">{versionError}</p>}
               <p className="field-note">
-                Обязательные зависимости добавятся автоматически. Состав уже
-                созданных серверов не меняется.
+                Недостающие обязательные зависимости скачаются автоматически.
+                Версии и совместимость при установке не блокируют скачивание.
               </p>
             </div>
           )}

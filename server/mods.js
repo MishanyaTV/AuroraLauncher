@@ -360,11 +360,19 @@ export function createModManager({
       updates: mods.filter((m) => m.update).length,
     };
   }
-  async function apply(root, instance, selections, key) {
+  async function apply(
+    root,
+    instance,
+    selections,
+    key,
+    { unchecked = false } = {},
+  ) {
     if (instance.loader === "Vanilla")
       throw new Error("Сначала установите загрузчик модов.");
     const { mods, index } = await identify(root, key);
-    const provider = createProvider(instance, key, request);
+    const provider = createProvider(instance, key, request, {
+      relaxed: unchecked,
+    });
     const selected = new Map();
     async function resolve(
       source,
@@ -393,7 +401,11 @@ export function createModManager({
         );
       const old = existing[0];
       if (selected.has(ref)) {
-        if (versionId && selected.get(ref).versionId !== String(versionId))
+        if (
+          !unchecked &&
+          versionId &&
+          selected.get(ref).versionId !== String(versionId)
+        )
           throw new Error(
             "Выбранные моды требуют разные версии одной зависимости.",
           );
@@ -402,7 +414,7 @@ export function createModManager({
       if (
         old &&
         !rootSelection &&
-        (!versionId || String(old.versionId) === String(versionId))
+        (unchecked || !versionId || String(old.versionId) === String(versionId))
       )
         return;
       if (old && versionId && String(old.versionId) === String(versionId))
@@ -415,6 +427,7 @@ export function createModManager({
           `Для зависимости ${projectId} нет стабильной версии под ${instance.minecraft} / ${instance.loader}.`,
         );
       if (
+        !unchecked &&
         old &&
         !rootSelection &&
         old.date &&
@@ -431,6 +444,7 @@ export function createModManager({
       selected.set(ref, item);
       for (const incompatible of item.incompatible)
         if (
+          !unchecked &&
           mods.some(
             (m) =>
               m.source === source &&
@@ -476,7 +490,11 @@ export function createModManager({
               (parsed.modIds.length && m.modIds?.includes(parsed.modIds[0])),
           );
           if (existing) {
-            if (item.exactDependency && existing.sha512 !== hashes(data).sha512)
+            if (
+              !unchecked &&
+              item.exactDependency &&
+              existing.sha512 !== hashes(data).sha512
+            )
               throw new Error(
                 `Для зависимости ${item.name} нужна другая точная версия. Обновите установленный мод отдельно.`,
               );
@@ -498,7 +516,7 @@ export function createModManager({
         ...mods.filter((m) => !removed.includes(m.filename)),
         ...staged,
       ];
-      validateDependencies(final, instance);
+      validateDependencies(final, instance, { requirements: !unchecked });
       return await atomicApply(root, mods, index, staged, removed, {
         kind: "install",
       });
@@ -533,7 +551,7 @@ export function createModManager({
     const item = { ...parsed, ...hashes(data), filename, source: "local" };
     if (mods.some((m) => m.filename === filename || m.sha512 === item.sha512))
       throw new Error("Этот файл мода уже есть в сборке.");
-    validateDependencies([...mods, item], instance);
+    validateDependencies([...mods, item], instance, { requirements: false });
     const stage = path.join(
       root,
       ".aurora-mods",

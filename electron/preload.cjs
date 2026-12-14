@@ -16,3 +16,8 @@ contextBridge.exposeInMainWorld(
     },
   }),
 );
+
+contextBridge.exposeInMainWorld(
+  "auroraDesktop",
+  Object.freeze({ platform: process.platform }),
+);

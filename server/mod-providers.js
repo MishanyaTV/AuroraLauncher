@@ -97,7 +97,12 @@ export async function modCatalog(
     })),
   };
 }
-export function createProvider(instance, key, request = json) {
+export function createProvider(
+  instance,
+  key,
+  request = json,
+  { relaxed = false } = {},
+) {
   const projects = new Map();
   const versionLists = new Map();
   async function project(source, projectId) {
@@ -113,7 +118,8 @@ export function createProvider(instance, key, request = json) {
               : (await request(CF + "/mods/" + id(projectId), key)).data;
           if (
             source === "modrinth"
-              ? p.project_type !== "mod" || p.client_side === "unsupported"
+              ? p.project_type !== "mod" ||
+                (!relaxed && p.client_side === "unsupported")
               : p.gameId !== 432 || p.classId !== 6
           )
             throw new Error(
@@ -148,8 +154,12 @@ export function createProvider(instance, key, request = json) {
                 id(projectId) +
                 "/version?" +
                 new URLSearchParams({
-                  game_versions: JSON.stringify([instance.minecraft]),
-                  loaders: JSON.stringify([loaderKey(instance)]),
+                  ...(!relaxed
+                    ? {
+                        game_versions: JSON.stringify([instance.minecraft]),
+                        loaders: JSON.stringify([loaderKey(instance)]),
+                      }
+                    : {}),
                 }),
             );
           else {
@@ -161,8 +171,12 @@ export function createProvider(instance, key, request = json) {
                   id(projectId) +
                   "/files?" +
                   new URLSearchParams({
-                    gameVersion: instance.minecraft,
-                    modLoaderType: String(loaderCodes[instance.loader]),
+                    ...(!relaxed
+                      ? {
+                          gameVersion: instance.minecraft,
+                          modLoaderType: String(loaderCodes[instance.loader]),
+                        }
+                      : {}),
                     pageSize: "50",
                     index: String(offset),
                   }),
@@ -179,7 +193,7 @@ export function createProvider(instance, key, request = json) {
           return data
             .filter(
               (v) =>
-                compatible(v, source, instance) &&
+                (relaxed || compatible(v, source, instance)) &&
                 (source === "modrinth"
                   ? v.files.some((f) =>
                       f.filename?.toLowerCase().endsWith(".jar"),
@@ -209,7 +223,7 @@ export function createProvider(instance, key, request = json) {
     if (
       String(source === "modrinth" ? data.project_id : data.modId) !==
         String(projectId) ||
-      !compatible(data, source, instance)
+      (!relaxed && !compatible(data, source, instance))
     )
       throw new Error(
         `Версия мода не подходит для Minecraft ${instance.minecraft} и ${instance.loader}.`,
@@ -281,8 +295,19 @@ export function createProvider(instance, key, request = json) {
     };
   }
   async function best(source, projectId) {
+    if (relaxed) {
+      const recommended = await createProvider(instance, key, request).best(
+        source,
+        projectId,
+      );
+      if (recommended) return recommended;
+    }
     const list = await versions(source, projectId);
-    return list.find((v) => releaseVersion(v, source)) || null;
+    return (
+      list.find((v) => releaseVersion(v, source)) ||
+      (relaxed ? list[0] : null) ||
+      null
+    );
   }
   return { project, versions, version, candidate, best };
 }

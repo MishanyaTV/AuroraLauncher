@@ -518,3 +518,97 @@ test("shared embedded Fabric libraries are resolved without permitting duplicate
     /Дубликат мода first/,
   );
 });
+
+test("manual catalog installation ignores version requirements and downloads transitive dependencies with fallback versions", async () =>
+  isolated(async (root) => {
+    const f = fixture();
+    f.version("leaf", "leaf", "1.0.0", "2026-01-01T00:00:00Z", {
+      game: "1.20.1",
+      depends: { minecraft: "1.20.1" },
+    });
+    f.version("bridge", "bridge", "1.0.0", "2026-01-01T00:00:00Z", {
+      game: "1.20.1",
+      depends: { leaf: ">=99.0.0" },
+      dependencies: [{ dependency_type: "required", project_id: "leaf" }],
+    });
+    f.version("unchecked", "unchecked", "1.0.0", "2026-01-01T00:00:00Z", {
+      game: "1.20.1",
+      loader: "forge",
+      depends: {
+        minecraft: "1.20.1",
+        fabricloader: ">=99.0.0",
+        unknown_mod: ">=10.0.0",
+      },
+      dependencies: [{ dependency_type: "required", project_id: "bridge" }],
+    });
+    const manager = createModManager({
+      request: f.request,
+      fetchFile: async (url, file) => fs.writeFile(file, f.files.get(url)),
+    });
+    const result = await manager.apply(
+      root,
+      instance,
+      [{ source: "modrinth", projectId: "unchecked", versionId: "unchecked" }],
+      undefined,
+      { unchecked: true },
+    );
+    assert.equal(result.installed.length, 3);
+    assert.deepEqual((await fs.readdir(path.join(root, "mods"))).sort(), [
+      "bridge-1.0.0.jar",
+      "leaf-1.0.0.jar",
+      "unchecked-1.0.0.jar",
+    ]);
+  }));
+
+test("manual installation preserves an already installed dependency despite exact-version requirements", async () =>
+  isolated(async (root) => {
+    const f = fixture();
+    f.version("library", "lib2", "2.0.0", "2026-01-01T00:00:00Z");
+    f.version("exact", "exact", "1.0.0", "2026-01-02T00:00:00Z", {
+      depends: { library: "=1.0.0" },
+      dependencies: [
+        {
+          dependency_type: "required",
+          project_id: "library",
+          version_id: "lib1",
+        },
+      ],
+    });
+    const manager = createModManager({
+      request: f.request,
+      fetchFile: async (url, file) => fs.writeFile(file, f.files.get(url)),
+    });
+    await manager.apply(root, instance, [
+      { source: "modrinth", projectId: "library", versionId: "lib2" },
+    ]);
+    await manager.apply(
+      root,
+      instance,
+      [{ source: "modrinth", projectId: "exact", versionId: "exact" }],
+      undefined,
+      { unchecked: true },
+    );
+    assert.ok(
+      (await fs.readdir(path.join(root, "mods"))).includes("library-2.0.0.jar"),
+    );
+    assert.ok(
+      !(await fs.readdir(path.join(root, "mods"))).includes(
+        "library-1.0.0.jar",
+      ),
+    );
+  }));
+
+test("local JAR import ignores missing dependencies and game ranges while retaining duplicate-file protection", async () =>
+  isolated(async (root) => {
+    const manager = createModManager();
+    const data = fabric("local_unchecked", "1.0.0", {
+      minecraft: "1.16.5",
+      missing: ">=99.0.0",
+    });
+    await manager.importJar(root, instance, "local.jar", data);
+    assert.equal((await listMods(root)).mods.length, 1);
+    await assert.rejects(
+      manager.importJar(root, instance, "copy.jar", data),
+      /уже есть/,
+    );
+  }));

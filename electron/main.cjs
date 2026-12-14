@@ -104,6 +104,16 @@ else {
         minWidth: 1050,
         minHeight: 720,
         title: "AuroraLauncher",
+        titleBarStyle: "hidden",
+        ...(process.platform === "darwin"
+          ? { trafficLightPosition: { x: 16, y: 12 } }
+          : {
+              titleBarOverlay: {
+                color: "#141713",
+                symbolColor: "#dce6d8",
+                height: 38,
+              },
+            }),
         backgroundColor: "#111310",
         autoHideMenuBar: true,
         webPreferences: {

@@ -174,7 +174,11 @@ export function matchesRange(version, range) {
     ? semver.satisfies(value, valid, { includePrerelease: true, loose: true })
     : null;
 }
-export function validateDependencies(mods, instance) {
+export function validateDependencies(
+  mods,
+  instance,
+  { requirements = true } = {},
+) {
   const versions = new Map();
   const owners = new Map();
   for (const mod of mods)
@@ -202,6 +206,7 @@ export function validateDependencies(mods, instance) {
         versions.set(r.id, r.version);
       }
     }
+  if (!requirements) return;
   versions.set("minecraft", instance.minecraft);
   const loaderIds = {
     Fabric: ["fabricloader"],

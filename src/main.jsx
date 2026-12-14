@@ -1,3 +1,4 @@
+import TitleBar from "./TitleBar.jsx";
 import UpdatePanel, { UpdateBanner } from "./UpdatePanel.jsx";
 import CreateInstanceForm from "./CreateInstanceForm.jsx";
 import React, { useEffect, useState } from "react";
@@ -444,7 +445,10 @@ function App() {
   }, [page]);
   const activeJobs = data.jobs.filter((j) => j.status === "downloading").length;
   return (
-    <div className="app-shell">
+    <div
+      className={"app-shell" + (window.auroraDesktop ? " desktop-shell" : "")}
+    >
+      <TitleBar />
       <aside className="sidebar">
         <button
           aria-label="Aurora — библиотека"
@@ -530,7 +534,7 @@ function App() {
           </button>
           <div className="app-version">
             <span>
-              Aurora <b>0.1.5</b>
+              Aurora <b>0.1.6</b>
             </span>
             <span>JAVA EDITION</span>
           </div>
@@ -2105,7 +2109,7 @@ function SettingsPage({ settings, onSave, onSync, busy, notify }) {
         <div className="about-aurora">
           <Aurora small />
           <span>
-            AuroraLauncher <b>0.1.5</b> · Сделано для твоих приключений
+            AuroraLauncher <b>0.1.6</b> · Сделано для твоих приключений
           </span>
           <span>Не является официальным продуктом Mojang или Microsoft.</span>
         </div>

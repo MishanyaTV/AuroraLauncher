@@ -9,6 +9,9 @@
   color: #e5e8e2;
   background: #111310;
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   font-size: 13px;
   font-weight: 450;
   --muted: #7e877d;
@@ -4003,5 +4006,73 @@ h1 {
   margin-bottom: 18px;
 }
 
-.update-banner { margin-bottom: 20px; }
-.update-banner span { flex: 1; }
+.update-banner {
+  margin-bottom: 20px;
+}
+.update-banner span {
+  flex: 1;
+}
+
+/* One surface for the native controls, drag region and launcher content. */
+.desktop-shell {
+  --titlebar-height: 38px;
+  padding-top: var(--titlebar-height);
+}
+.desktop-titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 300;
+  height: var(--titlebar-height);
+  background: #141713;
+  border-bottom: 1px solid #ffffff09;
+  color: #a9b6a2;
+  app-region: drag;
+  -webkit-app-region: drag;
+  user-select: none;
+  display: flex;
+  align-items: center;
+}
+.titlebar-safe-area {
+  position: absolute;
+  left: env(titlebar-area-x, 0px);
+  width: env(titlebar-area-width, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 140px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.35px;
+}
+.titlebar-safe-area svg {
+  color: #b1e488;
+}
+.desktop-shell .sidebar {
+  top: var(--titlebar-height);
+}
+.desktop-shell .modal-backdrop {
+  top: var(--titlebar-height);
+}
+svg {
+  shape-rendering: geometricPrecision;
+}
+img,
+canvas {
+  image-rendering: auto;
+}
+input,
+select,
+textarea {
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+}
